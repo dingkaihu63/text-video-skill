@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>文字视频</title>
+  <style>
+    /* ========== CSS 配置变量（由生成脚本替换） ========== */
+    :root {
+      --bg-color: #000000;
+      --text-color: #ffffff;
+      --font-family: "STSong", "SimSun", "Songti SC", "Microsoft YaHei", serif;
+      --font-size: 2.4rem;
+      --letter-spacing: 2px;
+      --line-height: 1.8;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background: var(--bg-color);
+      overflow: hidden;
+      font-family: var(--font-family);
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      color: var(--text-color);
+    }
+
+    .container {
+      width: 80%;
+      max-width: 1200px;
+      text-align: center;
+      line-height: var(--line-height);
+      font-size: var(--font-size);
+      font-weight: 300;
+      letter-spacing: var(--letter-spacing);
+    }
+
+    .line {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 90%;
+      text-align: center;
+      white-space: pre-wrap;
+    }
+
+    /* ========== 打字机动画 ========== */
+    .char {
+      opacity: 0;
+      display: inline-block;
+      transform: translateY(10px);
+      filter: blur(4px);
+    }
+
+    .char.show-typewriter {
+      animation: reveal var(--char-duration, 0.6s) ease forwards;
+    }
+
+    @keyframes reveal {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+        filter: blur(6px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0);
+      }
+    }
+
+    /* ========== 淡入动画 ========== */
+    .line.fade-in-line {
+      opacity: 0;
+      animation: fadeIn var(--line-duration, 1.2s) ease forwards;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    /* ========== 上滑动画 ========== */
+    .line.slide-up-line {
+      opacity: 0;
+      transform: translate(-50%, -50%) translateY(40px);
+      animation: slideUp var(--line-duration, 1.0s) ease forwards;
+    }
+
+    @keyframes slideUp {
+      from {
+        opacity: 0;
+        transform: translate(-50%, -50%) translateY(40px);
+      }
+      to {
+        opacity: 1;
+        transform: translate(-50%, -50%) translateY(0);
+      }
+    }
+
+    /* ========== 缩放动画 ========== */
+    .line.zoom-in-line {
+      opacity: 0;
+      transform: translate(-50%, -50%) scale(0.6);
+      animation: zoomIn var(--line-duration, 1.0s) ease forwards;
+    }
+
+    @keyframes zoomIn {
+      from {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.6);
+      }
+      to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+      }
+    }
+
+    /* ========== 行退出动画 ========== */
+    .line.line-exit {
+      animation: lineFadeOut 2.1s ease forwards;
+    }
+
+    @keyframes lineFadeOut {
+      from {
+        opacity: 1;
+        filter: blur(0);
+      }
+      to {
+        opacity: 0;
+        filter: blur(8px);
+      }
+    }
+
+    /* ========== 容器淡出 ========== */
+    .container.fade-out {
+      animation: containerFadeOut 3s ease forwards;
+    }
+
+    @keyframes containerFadeOut {
+      from { opacity: 1; }
+      to { opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container" id="container"></div>
+
+  <script>
+    /* ========== 配置（由生成脚本替换） ========== */
+    const CONFIG = {
+      lines: [
+        "第一行文字",
+        "第二行文字",
+        "第三行文字"
+      ],
+      speed: "normal",        // "slow" | "normal" | "fast"
+      animation: "typewriter", // "typewriter" | "fade-in" | "slide-up" | "zoom-in"
+      lineStay: 1200,          // 每行展示完后停留时间(ms)
+      lineExit: 2100,          // 行退出动画时间(ms)
+      finalStay: 1200,         // 最后一行退出后停留(ms)
+      containerFadeOut: 1800   // 容器淡出时间(ms)
+    };
+
+    /* ========== 速度预设 ========== */
+    const SPEED_PRESETS = {
+      slow:    { charDelay: 280, punctDelay: 700, charDuration: '1.0s', lineDuration: '2.0s' },
+      normal:  { charDelay: 165, punctDelay: 460, charDuration: '0.6s', lineDuration: '1.2s' },
+      fast:    { charDelay: 80,  punctDelay: 240, charDuration: '0.35s', lineDuration: '0.7s' }
+    };
+
+    const preset = SPEED_PRESETS[CONFIG.speed] || SPEED_PRESETS.normal;
+    const container = document.getElementById('container');
+
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    /* ========== 打字机模式 ========== */
+    async function playTypewriter(text, lineElement) {
+      lineElement.style.opacity = 1;
+
+      for (let i = 0; i < text.length; i++) {
+        const span = document.createElement('span');
+        span.className = 'char';
+        span.style.setProperty('--char-duration', preset.charDuration);
+        span.textContent = text[i];
+        lineElement.appendChild(span);
+
+        requestAnimationFrame(() => {
+          span.classList.add('show-typewriter');
+        });
+
+        const delay = '，。；？！、：“”‘’（）'.includes(text[i]) ? preset.punctDelay : preset.charDelay;
+        await sleep(delay);
+      }
+    }
+
+    /* ========== 整行动画模式 ========== */
+    function playLineAnimation(lineElement) {
+      lineElement.style.setProperty('--line-duration', preset.lineDuration);
+      const animClass = {
+        'fade-in': 'fade-in-line',
+        'slide-up': 'slide-up-line',
+        'zoom-in': 'zoom-in-line'
+      }[CONFIG.animation];
+      lineElement.classList.add(animClass);
+    }
+
+    /* ========== 主播放序列 ========== */
+    async function playSequence() {
+      for (const text of CONFIG.lines) {
+        const line = document.createElement('div');
+        line.className = 'line';
+        container.appendChild(line);
+
+        if (CONFIG.animation === 'typewriter') {
+          await playTypewriter(text, line);
+        } else {
+          playLineAnimation(line);
+          // 等待整行动画完成
+          const dur = parseFloat(preset.lineDuration) * 1000;
+          await sleep(dur);
+        }
+
+        // 停留
+        await sleep(CONFIG.lineStay);
+
+        // 如果不是最后一行，执行退出动画
+        const isLast = text === CONFIG.lines[CONFIG.lines.length - 1];
+        if (!isLast) {
+          line.style.animation = ''; // 清除入场动画
+          line.classList.add('line-exit');
+          await sleep(CONFIG.lineExit);
+        }
+      }
+
+      // 最后一行已展示完，停留后整体淡出
+      await sleep(CONFIG.finalStay);
+      container.classList.add('fade-out');
+      await sleep(CONFIG.containerFadeOut);
+
+      // 信号元素：通知录制脚本动画结束
+      const endSignal = document.createElement('div');
+      endSignal.id = 'video-end';
+      document.body.appendChild(endSignal);
+    }
+
+    // 自动开始（延迟确保页面渲染完毕）
+    setTimeout(() => playSequence(), 500);
+  </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "text-video",
+  "version": "1.0.0",
+  "description": "纯色背景文字视频生成器 - 将文字制作成逐行动画视频",
+  "scripts": {
+    "record": "node scripts/record.js"
+  },
+  "keywords": ["text-video", "animation", "typography", "video-generator"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "playwright": "^1.52.0"
+  }
+}
